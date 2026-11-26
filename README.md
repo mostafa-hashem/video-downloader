@@ -1,43 +1,42 @@
 # Web Video Downloader
 
-إضافة بواجهة عربي وإنجليزي بتنزل فيديوهات من التبويب الحالي. غيّر اللغة من الزر أعلى الإضافة. اختيارك بيتحفظ. لو الصفحة فيها ملف مباشر زي MP4 أو WebM، هتلاقيه تحت **الفيديوهات المكتشفة** وتقدر تنزله من المتصفح. لو الفيديو على صفحة يوتيوب أو فيسبوك أو إنستجرام أو موقع تاني مدعوم، استخدم **نزّل فيديو الصفحة** أو الصق لينك الفيديو. التنزيل من الصفحة ومن بث HLS وDASH بيستخدم `yt-dlp` محليًا على الماك.
+Download videos from the current tab in Chrome, Brave, or Edge. The extension can save direct video files such as MP4 and WebM through the browser. On macOS, a local companion uses `yt-dlp` to download from supported pages, including YouTube, Facebook, and Instagram, and from unprotected HLS and DASH streams.
 
-## تثبيت الإضافة
+The popup is available in English and Arabic. Use the language button at the top to switch languages. The extension remembers your choice.
 
-1. استخدم مجلد `extension` من المشروع أو فك ضغط `web-video-downloader.zip` في مكان ثابت.
-2. افتح `chrome://extensions` في Chrome، أو `brave://extensions` في Brave، أو `edge://extensions` في Edge.
-3. فعّل **Developer mode**. اضغط **Load unpacked** واختار مجلد `extension` اللي فيه `manifest.json`.
-4. افتح صفحة فيديو واضغط أيقونة الإضافة. لو القائمة فاضية، شغّل الفيديو لحظات واضغط زر إعادة الفحص.
+## Install the extension
 
-[دليل Chrome للتثبيت من مجلد](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+1. Clone or download this repository, or extract `web-video-downloader.zip` to a folder you plan to keep.
+2. Open `chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge.
+3. Turn on **Developer mode**, click **Load unpacked**, and select the `extension` folder containing `manifest.json`.
 
-## تفعيل التنزيل من روابط المواقع على macOS
+[Chrome's guide to loading an unpacked extension](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
 
-شغّل الأوامر دي في Terminal من المجلد اللي فيه `extension` و`native`. هتحتاج Homebrew وPython 3.9 أو أحدث.
+## Set up the macOS companion
+
+Install Homebrew and Python 3.9 or later, then run these commands from the project folder containing `extension` and `native`.
 
 ```sh
 brew install yt-dlp ffmpeg
 python3 native/install.py
 ```
 
-مع Brave استخدم `python3 native/install.py --browser brave`، ومع Edge استخدم `python3 native/install.py --browser edge`. شغّل أمر التسجيل لكل متصفح هتستخدمه. ملفات التنزيل من الأداة المحلية بتتحفظ في `~/Downloads/Web Video Downloader`، وتقدر تقفل نافذة الإضافة والتنزيل يكمّل. افتحها تاني عشان تشوف التقدم أو تلغي التنزيل.
+This registers the companion for Chrome. For Brave, run `python3 native/install.py --browser brave`. For Edge, run `python3 native/install.py --browser edge`. Run the installer once for each browser you use.
 
-لو بتحدّث نسخة مثبّتة، شغّل `python3 native/install.py` من النسخة الجديدة واضغط **Reload** على كارت الإضافة في صفحة الإضافات. لو كنت فكّيت الضغط وثبّتّ من مجلد تاني، حدّث ملفات المجلد اللي المتصفح بيستخدمه قبل الـ **Reload**.
+[yt-dlp on Homebrew](https://formulae.brew.sh/formula/yt-dlp) · [Chrome native messaging documentation](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)
 
-[تثبيت yt-dlp من Homebrew](https://formulae.brew.sh/formula/yt-dlp) · [طريقة ربط Chrome بالأداة المحلية](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)
+## Download a video
 
-## دعم المواقع
+- Open a video or reel page and click the extension icon. Choose a file under **Detected videos** to save it through the browser. If the list is empty, play the video for a few seconds and scan the page again.
+- For page links, choose **Download this page’s video** or paste a link under **Use another link**. The quality selector sets a maximum resolution when the site reports the available resolutions. Direct downloads use the file the page provides.
+- The macOS companion saves files to `~/Downloads/Web Video Downloader`. Downloads continue when you close the popup. Reopen it to check progress or cancel.
 
-- افتح رابط الفيديو أو الريل نفسه. اختيار رقم للجودة بيحدد الحد الأقصى لما الموقع يعرّف دقة الفيديو. زرار المصادر المباشرة بينزل نفس الملف اللي ظهر في الصفحة.
-- تنزيل يوتيوب وفيسبوك وإنستجرام بيعتمد على إتاحة الفيديو ودعم نسخة `yt-dlp` للموقع. الفيديوهات المحمية بـ DRM خارج نطاق الإضافة، وبعض الروابط اللي تتطلب تسجيل دخول أو بتواجه قيود من الموقع ممكن تفشل.
-- الإضافة بتفحص التبويب عند الضغط عليها. أداة التنزيل بتتصل بالموقع من جهازك وبتستخدم الرابط اللي اخترته. الإضافة مفيهاش سيرفر وسيط ومش بتصدّر كوكيز أو بيانات تسجيل الدخول من المتصفح.
+## Update an existing installation
 
-[مواقع yt-dlp المدعومة](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
+Replace the files in the folder Chrome, Brave, or Edge loaded, or pull the latest changes if you cloned the repository. On macOS, run the companion installer again from the updated project folder. Then click **Reload** on the extension card.
 
-## English setup
+## Site support and privacy
 
-1. Open `chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge. Turn on **Developer mode**, select **Load unpacked**, and choose the `extension` folder.
-2. For page links and HLS or DASH streams on macOS, run `brew install yt-dlp ffmpeg` and then `python3 native/install.py` from the project folder. Add `--browser brave` or `--browser edge` when using those browsers.
-3. Open the extension on a video page. Choose **Download this page’s video**, paste a link, or choose a detected file. Use the language button at the top to switch between English and Arabic. The Mac companion saves downloads to `~/Downloads/Web Video Downloader`.
+Site support depends on the installed version of `yt-dlp` and the availability of the video. DRM-protected videos are unsupported, and some links may fail when a site requires sign-in or restricts access. [Supported sites in yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
 
-When updating, run the installer again from the new version and click **Reload** on the extension card. If you installed from a separate extracted folder, update its files before reloading.
+The extension scans the active tab when you open it. The companion connects to the selected site directly from your Mac, with no intermediary server. Browser cookies and sign-in data stay in the browser.
