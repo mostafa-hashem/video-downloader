@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-message="title">Video Downloader</title>
+    <link rel="stylesheet" href="popup.css">
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icon.png" width="40" height="40" alt="">
+      <div class="heading">
+        <h1 data-message="title">Video Downloader</h1>
+        <p id="site">Reading the current tab…</p>
+      </div>
+      <button id="language" class="language-button" type="button" data-message="switchLanguage" data-label="switchLanguageLabel">العربية</button>
+      <button id="scan" class="icon-button" type="button" data-label="rescan">⟳</button>
+    </header>
+    <main>
+      <section class="page-action" aria-labelledby="page-title">
+        <div class="page-heading">
+          <h2 id="page-title" data-message="downloadFromLink"></h2>
+          <select id="quality" data-label="quality">
+            <option value="best" data-message="bestQuality"></option>
+            <option value="1080" data-message="upTo"></option>
+            <option value="720" data-message="upTo"></option>
+            <option value="480" data-message="upTo"></option>
+          </select>
+        </div>
+        <button id="download-page" class="primary" type="button" data-message="downloadPage" disabled></button>
+        <details id="paste">
+          <summary data-message="pasteLink"></summary>
+          <form id="paste-form">
+            <input id="url" type="url" dir="ltr" placeholder="https://…" data-label="videoLink" required>
+            <button id="download-url" type="submit" data-message="download"></button>
+          </form>
+        </details>
+      </section>
+
+      <div id="status" class="status" hidden>
+        <div class="status-heading">
+          <p id="status-text" role="status" aria-live="polite"></p>
+          <button id="cancel" type="button" data-message="cancel" hidden></button>
+        </div>
+        <progress id="progress" max="100" data-label="progress" hidden></progress>
+        <p id="filename" class="filename" dir="auto" hidden></p>
+        <details id="setup" hidden>
+          <summary data-message="setupTitle"></summary>
+          <p data-message="setupCommands"></p>
+          <pre dir="ltr">brew install yt-dlp ffmpeg
+python3 native/install.py</pre>
+          <p data-message="setupBrowsers"></p>
+          <p><code dir="ltr">--browser brave</code> · <code dir="ltr">--browser edge</code></p>
+        </details>
+        <details id="error-details" hidden>
+          <summary data-message="errorDetails"></summary>
+          <p id="error-text" dir="auto"></p>
+        </details>
+      </div>
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title" data-message="detectedVideos"></h2>
+        <p id="scan-status" class="scan-status" role="status"></p>
+        <ul id="results"></ul>
+      </section>
+    </main>
+  </body>
+</html>
