@@ -9,33 +9,52 @@
   </head>
   <body>
     <header>
-      <img src="icon.png" width="40" height="40" alt="">
+      <img class="brand" src="icon.png" width="40" height="40" alt="">
       <div class="heading">
         <h1 data-message="title">Video Downloader</h1>
         <p id="site">Reading the current tab…</p>
       </div>
       <button id="language" class="language-button" type="button" data-message="switchLanguage" data-label="switchLanguageLabel">العربية</button>
-      <button id="scan" class="icon-button" type="button" data-label="rescan">⟳</button>
+      <button id="scan" class="icon-button" type="button" data-label="rescan">
+        <span class="refresh-icon" aria-hidden="true"></span>
+      </button>
     </header>
     <main>
+      <fieldset id="media-mode" class="media-mode">
+        <legend class="visually-hidden" data-message="downloadType"></legend>
+        <label class="mode-option">
+          <input type="radio" name="media" value="video" checked>
+          <span class="mode-label"><span class="mode-icon play-icon" aria-hidden="true"></span><span data-message="video"></span></span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="media" value="audio">
+          <span class="mode-label"><span class="mode-icon audio-icon" aria-hidden="true"></span><span data-message="audioOnly"></span></span>
+        </label>
+      </fieldset>
+
       <section class="page-action" aria-labelledby="page-title">
-        <div class="page-heading">
-          <h2 id="page-title" data-message="downloadFromLink"></h2>
-          <select id="quality" data-label="quality">
-            <option value="best" data-message="bestQuality"></option>
-            <option value="1080" data-message="upTo"></option>
-            <option value="720" data-message="upTo"></option>
-            <option value="480" data-message="upTo"></option>
-          </select>
-        </div>
-        <button id="download-page" class="primary" type="button" data-message="downloadPage" disabled></button>
+        <h2 id="page-title" data-message="downloadFromLink"></h2>
+        <button id="download-page" class="primary" type="button" disabled></button>
         <details id="paste">
           <summary data-message="pasteLink"></summary>
           <form id="paste-form">
             <input id="url" type="url" dir="ltr" placeholder="https://…" data-label="videoLink" required>
-            <button id="download-url" type="submit" data-message="download"></button>
+            <button id="download-url" type="submit"></button>
           </form>
         </details>
+      </section>
+
+      <section id="quality-picker" class="quality-picker" aria-labelledby="quality-title" hidden>
+        <h2 id="quality-title"></h2>
+        <p id="quality-source" dir="auto"></p>
+        <p id="quality-feedback" class="quality-feedback" role="status" hidden></p>
+        <form id="quality-form" hidden>
+          <div class="quality-select">
+            <select id="quality" required></select>
+          </div>
+          <button id="download-quality" class="accent-button" type="submit" data-message="download" disabled></button>
+        </form>
+        <p id="audio-quality-hint" class="quality-feedback" data-message="mp3Hint" hidden></p>
       </section>
 
       <div id="status" class="status" hidden>
@@ -59,7 +78,7 @@ python3 native/install.py</pre>
         </details>
       </div>
 
-      <section class="sources" aria-labelledby="sources-title">
+      <section id="sources" class="sources" aria-labelledby="sources-title" hidden>
         <h2 id="sources-title" data-message="detectedVideos"></h2>
         <p id="scan-status" class="scan-status" role="status"></p>
         <ul id="results"></ul>

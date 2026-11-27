@@ -10,20 +10,21 @@ function saveStatus(status) {
   return changes;
 }
 
-function start(url, quality) {
+function start({url, resolution, audio}) {
   if (activePort) return {code: 'busy'};
   const parsed = webUrl(url);
-  if (!parsed || !['best', '1080', '720', '480'].includes(quality)) {
+  if (!parsed) {
     return {code: 'invalidUrl'};
   }
 
   const port = chrome.runtime.connectNative(HOST);
   activePort = port;
   const site = parsed.hostname;
+  const media = audio ? 'audio' : 'video';
   let finished = false;
   let progress;
   let stage;
-  saveStatus({state: 'working', site});
+  saveStatus({state: 'working', site, media});
 
   port.onMessage.addListener(message => {
     if (activePort !== port || finished) return;
@@ -34,11 +35,11 @@ function start(url, quality) {
       if (Number.isFinite(message.progress)) progress = Math.min(99, Math.max(progress ?? 0, message.progress));
       if (stage !== 'finalizing') stage = message.stage;
       if (progress !== previous || stage !== previousStage) {
-        saveStatus({state: 'working', site, progress, stage});
+        saveStatus({state: 'working', site, media, progress, stage});
       }
     } else if (['done', 'error', 'cancelled'].includes(message.state)) {
       finished = true;
-      saveStatus({...message, site});
+      saveStatus({...message, site, media});
     }
   });
 
@@ -53,7 +54,7 @@ function start(url, quality) {
   });
 
   try {
-    port.postMessage({action: 'download', url: parsed.href, quality});
+    port.postMessage({action: 'download', url: parsed.href, quality: 'best', resolution, audio});
   } catch (error) {
     port.disconnect();
     activePort = undefined;
@@ -65,9 +66,9 @@ function start(url, quality) {
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.url !== POPUP) return;
-  if (message.action === 'download') {
+  if (message.action === 'download' || message.action === 'downloadAudio') {
     try {
-      respond(start(message.url, message.quality));
+      respond(start(message));
     } catch (error) {
       respond({code: 'connection', detail: error.message});
     }

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Web Media Saver",
+  "version": "1.0.0",
+  "minimum_chrome_version": "105",
+  "description": "Save audio and video files that websites explicitly offer for download.",
+  "homepage_url": "https://github.com/mostafa-hashem/video-downloader/blob/main/docs/chrome-web-store.md",
+  "permissions": ["activeTab", "scripting", "downloads", "storage"],
+  "icons": {"16": "icon-16.png", "32": "icon-32.png", "128": "icon.png"},
+  "action": {"default_popup": "popup.html", "default_icon": {"16": "icon-16.png", "32": "icon-32.png"}}
+}
