@@ -34,6 +34,17 @@
 
       <section class="page-action" aria-labelledby="page-title">
         <h2 id="page-title" data-message="downloadFromLink"></h2>
+        <label id="audio-settings" class="audio-settings" hidden>
+          <span data-message="audioFormat"></span>
+          <span class="quality-select">
+            <select id="audio-format">
+              <option value="192" dir="ltr" selected>MP3 · 192 kbps</option>
+              <option value="128" dir="ltr">MP3 · 128 kbps</option>
+              <option value="320" dir="ltr">MP3 · 320 kbps</option>
+              <option value="original" data-message="originalAudio"></option>
+            </select>
+          </span>
+        </label>
         <button id="download-page" class="primary" type="button" disabled></button>
         <details id="paste">
           <summary data-message="pasteLink"></summary>
@@ -45,16 +56,15 @@
       </section>
 
       <section id="quality-picker" class="quality-picker" aria-labelledby="quality-title" hidden>
-        <h2 id="quality-title"></h2>
+        <h2 id="quality-title" data-message="availableQualities"></h2>
         <p id="quality-source" dir="auto"></p>
         <p id="quality-feedback" class="quality-feedback" role="status" hidden></p>
         <form id="quality-form" hidden>
           <div class="quality-select">
-            <select id="quality" required></select>
+            <select id="quality" data-label="quality" required></select>
           </div>
           <button id="download-quality" class="accent-button" type="submit" data-message="download" disabled></button>
         </form>
-        <p id="audio-quality-hint" class="quality-feedback" data-message="mp3Hint" hidden></p>
       </section>
 
       <div id="status" class="status" hidden>

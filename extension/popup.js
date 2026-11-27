@@ -12,6 +12,7 @@ const quality = byId('quality');
 const downloadQuality = byId('download-quality');
 const languageButton = byId('language');
 const mediaControl = byId('media-mode');
+const audioFormat = byId('audio-format');
 let language = navigator.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 let media = 'video';
 let pageUrl;
@@ -39,17 +40,16 @@ function setScanMessage(key) {
 
 function localizeResultButton(button) {
   const stream = Object.hasOwn(button.dataset, 'stream');
-  const label = media === 'audio' ? 'showAudio' : stream ? 'showQualities' : 'download';
+  const label = media === 'audio' ? 'downloadAudio' : stream ? 'showQualities' : 'download';
   button.textContent = message(label);
   button.setAttribute('aria-label', message(`${label}Named`, button.dataset.sourceName));
 }
 
 function renderMode() {
   const audio = media === 'audio';
-  downloadPage.textContent = message(audio ? 'showAudioPage' : 'downloadPage');
-  downloadUrl.textContent = message(audio ? 'showAudio' : 'showQualities');
-  byId('quality-title').textContent = message(audio ? 'availableAudio' : 'availableQualities');
-  quality.setAttribute('aria-label', message(audio ? 'audioQuality' : 'quality'));
+  byId('audio-settings').hidden = !audio;
+  downloadPage.textContent = message(audio ? 'downloadAudioPage' : 'downloadPage');
+  downloadUrl.textContent = message(audio ? 'downloadAudio' : 'showQualities');
   for (const button of results.querySelectorAll('[data-source-name]')) localizeResultButton(button);
   renderQualityPicker();
 }
@@ -75,9 +75,10 @@ function renderLanguage() {
 function refreshButtons() {
   const blocked = busy || Boolean(qualityLookup && !qualityLookup.resolutions);
   mediaControl.disabled = busy;
+  audioFormat.disabled = busy;
   downloadPage.disabled = !pageUrl || blocked;
   downloadUrl.disabled = blocked;
-  quality.disabled = busy || !qualityOptions()?.length;
+  quality.disabled = busy || !qualityLookup?.resolutions?.length;
   downloadQuality.disabled = quality.disabled || !quality.value;
   for (const button of results.querySelectorAll('[data-source-name]')) {
     button.disabled = blocked && (media === 'audio' || Object.hasOwn(button.dataset, 'stream'));
@@ -127,12 +128,7 @@ function renderStatus() {
   byId('error-text').textContent = status.detail || '';
 }
 
-function qualityOptions() {
-  return media === 'audio' ? qualityLookup?.audioOptions : qualityLookup?.resolutions;
-}
-
 function qualityLabel(option) {
-  if (media === 'audio') return option === 'original' ? message('originalAudio') : `MP3 · ${option} kbps`;
   if (!option) return message('originalQuality');
   const {width, height} = option;
   if (!width) return `${height}p`;
@@ -143,23 +139,20 @@ function qualityLabel(option) {
 function renderQualityPicker() {
   const lookup = qualityLookup;
   const resolved = Boolean(lookup?.resolutions);
-  const options = qualityOptions() || [];
-  const audio = media === 'audio';
+  const options = lookup?.resolutions || [];
   const feedback = byId('quality-feedback');
-  byId('quality-picker').hidden = !lookup;
+  byId('quality-picker').hidden = media === 'audio' || !lookup;
   byId('quality-source').textContent = lookup?.title || lookup?.url.hostname || '';
   feedback.hidden = !lookup || (resolved && options.length > 0);
   if (!feedback.hidden) {
-    const empty = audio ? (lookup.audioOptions ? 'noAudio' : 'updateRequired') : 'noVideo';
-    feedback.textContent = message(resolved ? empty : 'loadingQualities');
+    feedback.textContent = message(resolved ? 'noVideo' : 'loadingQualities');
   }
   byId('quality-form').hidden = !options.length;
-  byId('audio-quality-hint').hidden = !audio || !options.length;
   const selected = quality.value;
   quality.replaceChildren(new Option(message('chooseQuality'), ''));
   options.forEach((value, index) => {
     const option = new Option(qualityLabel(value), String(index));
-    if (value && value !== 'original') option.dir = 'ltr';
+    if (value) option.dir = 'ltr';
     quality.append(option);
   });
   quality.value = selected || '';
@@ -196,13 +189,10 @@ async function findQualities(value, source) {
     }
     lookup.title = reply.title;
     lookup.resolutions = reply.hasVideo === false ? [] : reply.resolutions.length ? reply.resolutions : [null];
-    lookup.audioOptions = reply.audioOptions;
     renderQualityPicker();
-    if (qualityOptions()?.length && keyboardFocus
+    if (lookup.resolutions.length && keyboardFocus
         && (document.activeElement === trigger || document.activeElement === document.body)) {
       quality.focus();
-    } else if (media === 'audio' && !lookup.audioOptions) {
-      showStatus({state: 'error', code: 'updateRequired'});
     }
   } catch (error) {
     if (qualityLookup !== lookup) return;
@@ -212,20 +202,25 @@ async function findQualities(value, source) {
   }
 }
 
-async function startNative() {
-  if (busy || !quality.value) return;
-  const selected = qualityOptions()?.[Number(quality.value)];
-  if (selected === undefined) return;
-  const request = media === 'audio'
-    ? {action: 'downloadAudio', audio: selected}
-    : {action: 'download', resolution: selected};
+async function startNative(value, request) {
+  if (busy) return;
+  const url = webUrl(value);
+  if (!url) {
+    showStatus({state: 'error', code: 'invalidUrl'});
+    return;
+  }
   showStatus({state: 'working', media});
   try {
-    const response = await chrome.runtime.sendMessage({url: qualityLookup.url.href, ...request});
+    const response = await chrome.runtime.sendMessage({url: url.href, ...request});
     if (!response?.ok) showStatus({state: 'error', code: response?.code, detail: response?.detail});
   } catch {
     showStatus({state: 'error', code: 'connection'});
   }
+}
+
+function handleSource(url, source) {
+  if (media === 'audio') return startNative(url, {action: 'downloadAudio', audio: audioFormat.value});
+  return findQualities(url, source);
 }
 
 async function downloadFile(url) {
@@ -256,7 +251,7 @@ function addResult({url, format}) {
   button.dataset.sourceName = name.textContent;
   if (stream) button.dataset.stream = '';
   localizeResultButton(button);
-  button.addEventListener('click', () => stream || media === 'audio' ? findQualities(url, 'source') : downloadFile(url));
+  button.addEventListener('click', () => stream || media === 'audio' ? handleSource(url, 'source') : downloadFile(url));
   li.append(tag, name, button);
   results.append(li);
 }
@@ -294,10 +289,10 @@ async function scanTab() {
   }
 }
 
-downloadPage.addEventListener('click', () => findQualities(pageUrl, 'page'));
+downloadPage.addEventListener('click', () => handleSource(pageUrl, 'page'));
 mediaControl.addEventListener('change', event => {
   media = event.target.value;
-  quality.value = '';
+  if (qualityLookup && !qualityLookup.resolutions) qualityLookup = undefined;
   renderMode();
 });
 byId('url').addEventListener('input', () => {
@@ -305,12 +300,14 @@ byId('url').addEventListener('input', () => {
 });
 byId('paste-form').addEventListener('submit', event => {
   event.preventDefault();
-  findQualities(byId('url').value.trim(), 'pasted');
+  handleSource(byId('url').value.trim(), 'pasted');
 });
 quality.addEventListener('change', refreshButtons);
 byId('quality-form').addEventListener('submit', event => {
   event.preventDefault();
-  startNative();
+  if (!quality.value) return;
+  const resolution = qualityLookup?.resolutions?.[Number(quality.value)];
+  if (resolution !== undefined) startNative(qualityLookup.url.href, {action: 'download', resolution});
 });
 byId('cancel').addEventListener('click', async () => {
   try {

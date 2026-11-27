@@ -37,7 +37,7 @@ This registers the companion for Chrome. For Brave, run `python3 native/install.
 ## Download video or audio
 
 - Open a video or reel page and click the extension icon. Click **Show qualities for this page** or paste a link under **Use another link** and click **Show qualities**. Choose an available resolution, then click **Download**. If the site does not report a resolution, the popup offers the best available quality.
-- Choose **Audio only** and click **Show audio options** to save the original audio track without re-encoding, or export an MP3 at 128, 192, or 320 kbps. The MP3 setting controls the output bitrate. The quality of the source track still applies.
+- Choose **Audio only** and click **Download audio** to save an MP3 at 192 kbps. Use **Audio format** to switch to 128 or 320 kbps or save the original audio track without re-encoding.
 - When the page exposes a direct file or stream, **Detected videos** appears. Use **Download** to save a direct file, or **Show qualities** to choose a resolution for an HLS or DASH stream.
 - The macOS companion saves YouTube downloads as MP4 with H.264 video and AAC audio when audio is available. It preserves the selected resolution and re-encodes tracks only when needed for playback compatibility.
 - The macOS companion saves files to `~/Downloads/Web Video Downloader`. Downloads continue when you close the popup. Reopen it to check progress or cancel.

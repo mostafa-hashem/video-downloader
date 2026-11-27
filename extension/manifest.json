@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Web Video Downloader",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "minimum_chrome_version": "105",
   "description": "Download video or audio from the current tab and choose your quality.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA+o/FpzvHIaQ02xYSVT4M3SAY6G5lA0XuPsixOar2yzTZm2HYrSr07+TE9CUlKYHxByY60cdKf+QET0Lc8xk5YXfRnXet+0dbMpI4JLOHnRHTDXnBzwUoV35TDqJ1wDhraEiJDM9mLwexiKtOtCStx7SxCc5O84Y/aE3G0rdSNciW4b97wUNgBTM2g9Ix+jztbS07JAs9TAfQl8ZxU7963XgAxWdrtqm0o+ldjI+WvNjeRBsrUwctkP/6usWYGVBU9mkKhPKu8ZCrmviQfC8d2VdKZZsLL7Kqwme9Y2X05Tp5hCMPPwt4NWjZBE2Co1fiZbvqHuxggy8SwrDVbwuuOQIDAQAB",

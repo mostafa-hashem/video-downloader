@@ -19,6 +19,7 @@ PARTS = 'WVD_PARTS:'
 PROGRESS = 'WVD_PROGRESS:'
 OUTPUT = 'WVD_OUTPUT:'
 AUDIO_OPTIONS = ('original', '128', '192', '320')
+DEFAULT_AUDIO = '192'
 PERCENT = re.compile(r'^\s*(\d+(?:\.\d+)?)%\s*$')
 DESTINATION = Path.home() / 'Downloads' / 'Web Video Downloader'
 
@@ -387,7 +388,7 @@ def main():
         if request is None:
             return
         action, url = request.get('action'), request.get('url')
-        if action not in ('inspect', 'download') or not valid_url(url):
+        if action not in ('inspect', 'download', 'downloadAudio') or not valid_url(url):
             raise ValueError('Invalid download request.')
 
         executable, ffmpeg = shutil.which('yt-dlp'), shutil.which('ffmpeg')
@@ -400,8 +401,8 @@ def main():
         if action == 'inspect':
             inspect_video(command, url)
         else:
-            audio = request.get('audio')
-            if audio is not None and audio not in AUDIO_OPTIONS:
+            audio = request.get('audio', DEFAULT_AUDIO) if action == 'downloadAudio' else request.get('audio')
+            if (action == 'downloadAudio' or audio is not None) and audio not in AUDIO_OPTIONS:
                 raise ValueError('Invalid audio quality.')
             selector = 'ba/b' if audio else format_selector(request.get('quality'), request.get('resolution'))
             download(command, url, selector, ffmpeg, ffprobe, audio)

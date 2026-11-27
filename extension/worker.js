@@ -10,7 +10,7 @@ function saveStatus(status) {
   return changes;
 }
 
-function start({url, resolution, audio}) {
+function start({action, url, resolution, audio}) {
   if (activePort) return {code: 'busy'};
   const parsed = webUrl(url);
   if (!parsed) {
@@ -20,7 +20,7 @@ function start({url, resolution, audio}) {
   const port = chrome.runtime.connectNative(HOST);
   activePort = port;
   const site = parsed.hostname;
-  const media = audio ? 'audio' : 'video';
+  const media = action === 'downloadAudio' ? 'audio' : 'video';
   let finished = false;
   let progress;
   let stage;
@@ -39,6 +39,9 @@ function start({url, resolution, audio}) {
       }
     } else if (['done', 'error', 'cancelled'].includes(message.state)) {
       finished = true;
+      if (media === 'audio' && message.state === 'error' && message.detail === 'Invalid download request.') {
+        message = {...message, code: 'updateRequired'};
+      }
       saveStatus({...message, site, media});
     }
   });
@@ -54,7 +57,8 @@ function start({url, resolution, audio}) {
   });
 
   try {
-    port.postMessage({action: 'download', url: parsed.href, quality: 'best', resolution, audio});
+    const options = media === 'audio' ? {audio} : {quality: 'best', resolution};
+    port.postMessage({action, url: parsed.href, ...options});
   } catch (error) {
     port.disconnect();
     activePort = undefined;
